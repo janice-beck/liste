@@ -11,7 +11,9 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 const db = firebase.firestore();
-const listCollection = db.collection("lists_private");
+
+// Eigene Collection nur für Schwätzle
+const listCollection = db.collection("lists_schwatz");
 
 let editId = null;
 
@@ -50,10 +52,11 @@ function render(snapshot) {
 
     div.appendChild(span);
 
+    // ACTIONS
     const actions = document.createElement("div");
     actions.className = "actions";
 
-    // Bearbeiten
+    // BEARBEITEN
     const edit = document.createElement("button");
     edit.textContent = "B";
     edit.className = "delete";
@@ -64,7 +67,46 @@ function render(snapshot) {
       document.getElementById("addBtn").textContent = "✓";
     });
 
-    // Löschen
+    // KOMMENTAR BUTTON
+    const noteBtn = document.createElement("button");
+    noteBtn.textContent = "K";
+    noteBtn.className = "noteBtn";
+
+    if (item.note && item.note.trim() !== "") {
+      noteBtn.classList.add("active");
+    }
+
+    // KOMMENTARFELD
+    const noteBox = document.createElement("div");
+    noteBox.className = "noteBox";
+    noteBox.style.display = "none";
+
+    const noteInput = document.createElement("textarea");
+    noteInput.placeholder = "Voilà Kommentar...";
+    noteInput.value = item.note || "";
+    noteInput.rows = 2;
+
+    noteBox.appendChild(noteInput);
+
+    noteBtn.addEventListener("click", () => {
+      noteBox.style.display =
+        noteBox.style.display === "none" ? "block" : "none";
+    });
+
+    // KOMMENTAR SPEICHERN
+    noteInput.addEventListener("change", () => {
+      listCollection.doc(doc.id).update({
+        note: noteInput.value
+      });
+
+      if (noteInput.value.trim() !== "") {
+        noteBtn.classList.add("active");
+      } else {
+        noteBtn.classList.remove("active");
+      }
+    });
+
+    // LÖSCHEN
     const del = document.createElement("button");
     del.textContent = "×";
     del.className = "delete";
@@ -75,10 +117,13 @@ function render(snapshot) {
       }
     });
 
+    actions.appendChild(noteBtn);
     actions.appendChild(edit);
     actions.appendChild(del);
 
     div.appendChild(actions);
+    div.appendChild(noteBox);
+
     container.appendChild(div);
   });
 }
